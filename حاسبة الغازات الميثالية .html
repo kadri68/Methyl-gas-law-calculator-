@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حاسبة قانون الغازات المثالية - المطور أ. محمد قادري</title>
+
+<style>
+:root {
+  --bg-color: #ffffff;
+  --text-color: #000000;
+  --card-bg: #f0f4ff;
+  --box-bg: #e0f7fa;
+  --steps-bg: #f9f9f9;
+  --accent: #2a5298;
+  --accent-dark: #1e3c72;
+  --border-color: #ccc;
+}
+
+body.night {
+  --bg-color: #1a1a2e;
+  --text-color: #f0f4f8;
+  --card-bg: #2a2a40;
+  --box-bg: #37474f;
+  --steps-bg: #33334d;
+  --border-color: #444;
+}
+
+body {
+    margin: 0;
+    font-family: Tahoma, sans-serif;
+    direction: rtl;
+    background: var(--bg-color);
+    color: var(--text-color);
+    font-size: 13px; /* خط صغير بناءً على طلبك */
+    transition: background 0.3s, color 0.3s;
+}
+
+.container {
+    max-width: 560px;
+    margin: 15px auto;
+    padding: 15px;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    background: var(--bg-color);
+}
+
+h2 { text-align: center; margin-bottom: 15px; font-size: 16px; color: var(--accent); }
+
+.section { margin-bottom: 12px; }
+
+label { font-weight: bold; }
+
+input, select, button {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px;
+    margin-top: 5px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    font-size: 13px;
+    background: var(--bg-color);
+    color: var(--text-color);
+}
+
+input:disabled, select:disabled {
+    background: var(--box-bg);
+    font-weight: bold;
+    opacity: 0.8;
+}
+
+button {
+    background: var(--accent);
+    color: white;
+    border: none;
+    cursor: pointer;
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+.stp-box {
+    background: var(--box-bg);
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.result {
+    margin-top: 15px;
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--card-bg);
+    border: 2px solid var(--accent);
+}
+
+.result-header {
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: var(--accent);
+    font-size: 14px;
+    border-bottom: 1px solid var(--accent);
+    padding-bottom: 5px;
+}
+
+.result-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px dotted var(--border-color);
+    padding: 8px 0;
+}
+
+/* محاذاة القيم لليسار */
+.result-value { 
+    direction: ltr; 
+    text-align: left; 
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    font-size: 15px;
+    flex-grow: 1;
+}
+
+.result-unit {
+    font-weight: bold;
+    margin-right: 10px;
+    min-width: 50px;
+    text-align: right;
+}
+
+.steps {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    background: var(--steps-bg);
+    line-height: 1.6;
+    border-right: 4px solid var(--accent);
+}
+
+.footer { text-align: center; margin-top: 20px; }
+
+.dev-info {
+    display: none;
+    font-size: 12px;
+    margin-top: 10px;
+    padding: 10px;
+    background: var(--box-bg);
+    border-radius: 8px;
+    line-height: 1.5;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>حاسبة قانون الغازات المثالية</h2>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+        <label>الوضع الليلي/النهاري</label>
+        <button onclick="toggleMode()" style="width:auto; padding:5px 15px; margin:0;">تبديل</button>
+    </div>
+
+    <div class="stp-box">
+        <input type="checkbox" id="stp" onchange="toggleSTP()">
+        <label for="stp">تفعيل الشروط النظامية (STP)</label>
+    </div>
+
+    <div class="section">
+        <label>المتغير المراد حسابه:</label>
+        <select id="unknown" onchange="updateFields()">
+            <option value="P">الضغط (P)</option>
+            <option value="V">الحجم (V)</option>
+            <option value="n">كمية المادة (n)</option>
+            <option value="T">درجة الحرارة (T)</option>
+        </select>
+    </div>
+
+    <div class="section">
+        <label>الضغط</label>
+        <div style="display: flex; gap: 5px;">
+            <input type="number" id="P" placeholder="الضغط">
+            <select id="P_unit" style="width: 100px;">
+                <option value="Pa">Pa</option>
+                <option value="atm">atm</option>
+                <option value="bar">bar</option>
+                <option value="cmHg">cmHg</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="section">
+        <label>الحجم</label>
+        <div style="display: flex; gap: 5px;">
+            <input type="number" id="V" placeholder="الحجم">
+            <select id="V_unit" style="width: 100px;">
+                <option value="m3">m³</option>
+                <option value="L">L</option>
+                <option value="mL">mL</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="section">
+        <label>كمية المادة (n)</label>
+        <input type="number" id="n" placeholder="عدد المولات">
+    </div>
+
+    <div class="section">
+        <label>درجة الحرارة</label>
+        <div style="display: flex; gap: 5px;">
+            <input type="number" id="T" placeholder="الحرارة">
+            <select id="T_unit" style="width: 100px;">
+                <option value="K">K</option>
+                <option value="C">°C</option>
+                <option value="F">°F</option>
+            </select>
+        </div>
+    </div>
+
+    <button onclick="calculate()">احسب النتيجة الآن</button>
+
+    <div class="result" id="result" style="display:none;"></div>
+    <div class="steps" id="steps" style="display:none;"></div>
+
+    <div class="footer">
+        <button onclick="toggleDev()" style="width:auto; padding:5px 15px; background:var(--accent-dark);">معلومات المطور</button>
+        <div class="dev-info" id="devInfo">
+            <strong>الأستاذ محمد قادري</strong><br>
+            أستاذ مادة الفيزياء ثانوية محمد الأخضر فيلالي ولاية غرداية - الجزائر<br>
+            Email: kadri68@gmail.com | Phone: 0662692987<br>
+            <hr style="border:0; border-top:1px solid var(--border-color); margin:5px 0;">
+            الثابت العام للغازات: R = 8.314 J/mol·K
+        </div>
+    </div>
+</div>
+
+<script>
+const R = 8.314;
+
+function formatScientific(num) {
+    if(num === 0) return "0";
+    let abs = Math.abs(num);
+    if(abs >= 100000 || (abs < 0.01 && abs > 0)) {
+        return num.toExponential(4).replace('e', ' ×10^').replace('+', '');
+    }
+    return parseFloat(num.toFixed(6)).toString();
+}
+
+function toggleMode() { document.body.classList.toggle("night"); }
+
+function updateFields() {
+    let unknown = document.getElementById("unknown").value;
+    let stp = document.getElementById("stp").checked;
+    
+    ["P", "V", "n", "T"].forEach(id => { document.getElementById(id).disabled = false; });
+    document.getElementById(unknown).disabled = true;
+    document.getElementById(unknown).value = "";
+
+    if(stp) {
+        document.getElementById("P").value = 1;
+        document.getElementById("P_unit").value = "atm";
+        document.getElementById("T").value = 0;
+        document.getElementById("T_unit").value = "C";
+        document.getElementById("P").disabled = true;
+        document.getElementById("T").disabled = true;
+    }
+}
+
+function toggleSTP() {
+    if (document.getElementById("stp").checked) {
+        let u = document.getElementById("unknown").value;
+        if (u === "P" || u === "T") document.getElementById("unknown").value = "V";
+    }
+    updateFields();
+}
+
+function calculate() {
+    let unknown = document.getElementById("unknown").value;
+    let valP = parseFloat(document.getElementById("P").value);
+    let valV = parseFloat(document.getElementById("V").value);
+    let valN = parseFloat(document.getElementById("n").value);
+    let valT = parseFloat(document.getElementById("T").value);
+    
+    let uP = document.getElementById("P_unit").value;
+    let uV = document.getElementById("V_unit").value;
+    let uT = document.getElementById("T_unit").value;
+
+    let resBox = document.getElementById("result");
+    let stepBox = document.getElementById("steps");
+
+    if ((unknown!=="P" && isNaN(valP)) || (unknown!=="V" && isNaN(valV)) || (unknown!=="n" && isNaN(valN)) || (unknown!=="T" && isNaN(valT))) {
+        resBox.style.display = "block";
+        resBox.innerHTML = "<span style='color:red;'>⚠️ يرجى إدخال جميع المعطيات المتوفرة.</span>";
+        stepBox.style.display = "none";
+        return;
+    }
+
+    let p_si = valP, v_si = valV, t_si = valT;
+    let stepLog = "<strong>💡 خطوات الحل بالتفصيل:</strong><br>";
+
+    // التحويلات مع الشرح
+    if(unknown !== "P") {
+        if(uP === "atm") { p_si = valP * 101325; stepLog += `• تحويل الضغط: ${valP} atm × 101325 = ${p_si.toFixed(2)} Pa<br>`; }
+        else if(uP === "bar") { p_si = valP * 100000; stepLog += `• تحويل الضغط: ${valP} bar × 10⁵ = ${p_si} Pa<br>`; }
+        else if(uP === "cmHg") { p_si = valP * 1333.22; stepLog += `• تحويل الضغط: ${valP} cmHg × 1333.22 = ${p_si.toFixed(2)} Pa<br>`; }
+    }
+
+    if(unknown !== "V") {
+        if(uV === "L") { v_si = valV / 1000; stepLog += `• تحويل الحجم: ${valV} L ÷ 1000 = ${v_si} m³<br>`; }
+        else if(uV === "mL") { v_si = valV / 1000000; stepLog += `• تحويل الحجم: ${valV} mL ÷ 10⁶ = ${v_si} m³<br>`; }
+    }
+
+    if(unknown !== "T") {
+        if(uT === "C") { t_si = valT + 273.15; stepLog += `• تحويل الحرارة: ${valT} °C + 273.15 = ${t_si} K<br>`; }
+        else if(uT === "F") { t_si = (valT - 32) * 5/9 + 273.15; stepLog += `• تحويل الحرارة من فهرنهايت إلى كلفن مباشرة: ${t_si.toFixed(2)} K<br>`; }
+    }
+
+    let result_si;
+    let varName = "";
+    if (unknown === "P") { result_si = (valN * R * t_si) / v_si; varName = "الضغط (P)"; stepLog += `• تطبيق القانون: P = (n·R·T) / V<br>`; }
+    else if (unknown === "V") { result_si = (valN * R * t_si) / p_si; varName = "الحجم (V)"; stepLog += `• تطبيق القانون: V = (n·R·T) / P<br>`; }
+    else if (unknown === "n") { result_si = (p_si * v_si) / (R * t_si); varName = "كمية المادة (n)"; stepLog += `• تطبيق القانون: n = (P·V) / (R·T)<br>`; }
+    else if (unknown === "T") { result_si = (p_si * v_si) / (valN * R); varName = "درجة الحرارة (T)"; stepLog += `• تطبيق القانون: T = (P·V) / (n·R)<br>`; }
+
+    resBox.style.display = "block";
+    stepBox.style.display = "block";
+    stepBox.innerHTML = stepLog;
+
+    let out = `<div class='result-header'>النتيجة ${varName} هي:</div>`;
+    const addLine = (val, unit) => {
+        out += `<div class="result-line"><div class="result-value">${formatScientific(val)}</div><div class="result-unit">${unit}</div></div>`;
+    };
+
+    if(unknown === "P") {
+        addLine(result_si, "Pa");
+        addLine(result_si / 101325, "atm");
+        addLine(result_si / 100000, "bar");
+        addLine(result_si / 1333.22, "cmHg");
+    } else if(unknown === "V") {
+        addLine(result_si, "m³");
+        addLine(result_si * 1000, "L");
+        addLine(result_si * 1000000, "mL");
+    } else if(unknown === "n") {
+        addLine(result_si, "mol");
+    } else if(unknown === "T") {
+        addLine(result_si, "K");
+        addLine(result_si - 273.15, "°C");
+        addLine((result_si - 273.15) * 9/5 + 32, "°F");
+    }
+
+    resBox.innerHTML = out;
+}
+
+function toggleDev() {
+    let d = document.getElementById("devInfo");
+    d.style.display = (d.style.display === "none" || d.style.display === "") ? "block" : "none";
+}
+
+updateFields();
+</script>
+</body>
+</html>
